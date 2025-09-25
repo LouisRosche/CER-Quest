@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CER Quest: Detective Academy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header-main {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-main::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #3498DB, #52C75A, #F5A623, #FF6B5A);
+        }
+
+        .header-main h1 {
+            color: #2d3748;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .learning-target {
+            background: linear-gradient(135deg, #f0f8ff, #f0fdf4);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px solid rgba(52, 152, 219, 0.3);
+        }
+
+        .learning-target p {
+            color: #2d3748;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .score-display {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e2e8f0;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498DB, #52C75A);
+            width: 0%;
+            transition: width 1s ease;
+            position: relative;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #2d3748;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        /* Case Selection */
+        .case-selection {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .case-selection h2 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .case-selection > p {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 20px;
+        }
+
+        .case-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .case-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+            text-align: center;
+        }
+
+        .case-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .case-card.active {
+            border-color: #3498DB;
+            background: linear-gradient(135deg, #f0f8ff, #ffffff);
+        }
+
+        .case-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .case-card.locked::after {
+            content: "🔒";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.5em;
+        }
+
+        .case-card.completed::before {
+            content: "✓";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.5em;
+            color: #52C75A;
+            font-weight: bold;
+        }
+
+        .case-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .case-title {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .case-difficulty {
+            font-size: 0.9em;
+            color: #718096;
+        }
+
+        /* Mission Box */
+        .mission-box {
+            background: linear-gradient(135deg, #f0f8ff, #f0fdf4);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 2px solid rgba(52, 152, 219, 0.3);
+        }
+
+        .mission-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .mission-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #3498DB, #52C75A);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            color: white;
+        }
+
+        .mission-title {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .mission-title h3 {
+            color: #2d3748;
+            font-size: 1.4em;
+            margin-bottom: 5px;
+        }
+
+        .mission-title p {
+            color: #718096;
+            font-size: 0.95em;
+        }
+
+        .case-image-container {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            background: white;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .case-image {
+            width: 100%;
+            display: block;
+        }
+
+        .case-placeholder {
+            padding: 40px;
+            text-align: center;
+            color: #718096;
+        }
+
+        .investigation-question {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 10px;
+        }
+
+        .investigation-question h4 {
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .investigation-question p {
+            color: #4a5568;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        /* Framework Cards */
+        .framework-container {
+            display: grid;
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .framework-card {
+            background: rgba(255,255,255,0.98);
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 5px solid;
+        }
+
+        .card-claim { border-left-color: #3498DB; }
+        .card-evidence { border-left-color: #52C75A; }
+        .card-reasoning { border-left-color: #F5A623; }
+        .card-rebuttal { border-left-color: #FF6B5A; }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .card-number {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .card-claim .card-number { background: linear-gradient(135deg, #3498DB, #2980b9); }
+        .card-evidence .card-number { background: linear-gradient(135deg, #52C75A, #27ae60); }
+        .card-reasoning .card-number { background: linear-gradient(135deg, #F5A623, #f39c12); }
+        .card-rebuttal .card-number { background: linear-gradient(135deg, #FF6B5A, #e74c3c); }
+
+        .card-label h3 {
+            font-size: 1.5em;
+            margin: 0;
+            color: #2d3748;
+        }
+
+        .card-label p {
+            font-size: 0.9em;
+            color: #718096;
+            margin: 0;
+        }
+
+        .completion-check {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #cbd5e0;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .completion-check.complete {
+            background: #52C75A;
+            border-color: #52C75A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .completion-check.complete::after {
+            content: "✓";
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Input Areas */
+        .input-container {
+            margin-top: 20px;
+        }
+
+        .input-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .input-label span {
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+
+        .char-count {
+            color: #718096;
+            font-size: 0.9em;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1.05em;
+            resize: vertical;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3498DB;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .feedback-message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            display: none;
+        }
+
+        .feedback-message.show {
+            display: block;
+        }
+
+        .feedback-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .feedback-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            margin-top: 15px;
+        }
+
+        .btn-hint:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-hint:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .submit-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 50px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            margin: 40px auto;
+            display: block;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Hint System */
+        .hint-box {
+            background: linear-gradient(135deg, #fef3c7, #fef9e7);
+            border-left: 4px solid #F5A623;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .hint-box.show {
+            display: block;
+        }
+
+        .hint-text {
+            color: #92400e;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        /* Results Section */
+        .results-container {
+            background: rgba(255,255,255,0.98);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            display: none;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .results-title {
+            font-size: 2em;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .score-summary {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .score-badge {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #f0f8ff, #ffffff);
+            border-radius: 12px;
+            border: 2px solid #3498DB;
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #3498DB;
+        }
+
+        .score-label {
+            color: #718096;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .comparison-column {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .comparison-header {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .answer-section {
+            margin-bottom: 20px;
+        }
+
+        .answer-label {
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .answer-text {
+            color: #2d3748;
+            line-height: 1.6;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border-left: 3px solid;
+        }
+
+        .answer-text.claim { border-left-color: #3498DB; }
+        .answer-text.evidence { border-left-color: #52C75A; }
+        .answer-text.reasoning { border-left-color: #F5A623; }
+        .answer-text.rebuttal { border-left-color: #FF6B5A; }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .action-button {
+            padding: 12px 30px;
+            border-radius: 25px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-retry {
+            background: linear-gradient(135deg, #F5A623, #f39c12);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #52C75A, #27ae60);
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Achievement Popup */
+        .achievement-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            z-index: 1000;
+            max-width: 300px;
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+        }
+
+        .achievement-popup.show {
+            transform: translateX(0);
+        }
+
+        .achievement-content h4 {
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .achievement-content p {
+            color: #718096;
+            font-size: 0.9em;
+        }
+
+        /* Tutorial Button */
+        .tutorial-button {
+            background: linear-gradient(135deg, #3498DB, #2980b9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tutorial-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-main h1 {
+                font-size: 1.8em;
+            }
+
+            .case-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mission-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* Loading State */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498DB;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error State */
+        .error-message {
+            background: #fee;
+            color: #c00;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <header class="header-main">
+            <h1>🔍 CER Quest: Detective Academy</h1>
+            <p class="subtitle">Master the Art of Scientific Argumentation</p>
+            <div class="learning-target">
+                <p><strong>Learning Target:</strong> I can construct and defend an argument using claims, evidence, and reasoning.</p>
+            </div>
+        </header>
+
+        <!-- Progress Section -->
+        <div class="progress-container">
+            <div class="progress-header">
+                <div class="level-badge">Detective Level <span id="level">1</span></div>
+                <div class="score-display">
+                    <div class="score-item">
+                        <span>✨</span>
+                        <span id="xp-display">0 XP</span>
+                    </div>
+                    <div class="score-item">
+                        <span>🔥</span>
+                        <span id="streak-display">0 Streak</span>
+                    </div>
+                    <div class="score-item">
+                        <span>🏆</span>
+                        <span id="badge-display">0/6</span>
+                    </div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+                <div class="progress-text" id="progress-text">0 / 300 XP to Next Level</div>
+            </div>
+        </div>
+
+        <!-- Case Selection -->
+        <div class="case-selection">
+            <h2>Select Your Case</h2>
+            <p>Choose a mystery to investigate using the CER framework</p>
+            
+            <div class="case-grid" id="case-grid">
+                <!-- Cases will be dynamically generated -->
+            </div>
+        </div>
+
+        <!-- Mission Box -->
+        <div class="mission-box" id="mission-box">
+            <div class="mission-header">
+                <div class="mission-icon">🔍</div>
+                <div class="mission-title">
+                    <h3 id="mission-title">Select a Case to Begin</h3>
+                    <p id="mission-description">Choose a mystery from above to start your investigation</p>
+                </div>
+                <button class="tutorial-button" onclick="showTutorial()">📚 How to Play</button>
+            </div>
+            
+            <div class="case-image-container">
+                <div id="case-content" class="case-placeholder">
+                    <p>🔍 Select a case above to see the evidence</p>
+                </div>
+            </div>
+            
+            <div class="investigation-question" id="investigation-question" style="display: none;">
+                <h4>🎯 Investigation Question:</h4>
+                <p id="question-text"></p>
+            </div>
+        </div>
+
+        <!-- CER Framework (Initially Hidden) -->
+        <div class="framework-container" id="framework" style="display: none;">
+            <!-- Claim Card -->
+            <div class="framework-card card-claim">
+                <div class="card-header">
+                    <div class="card-title">
+                        <div class="card-number">1</div>
+                        <div class="card-label">
+                            <h3>CLAIM</h3>
+                            <p>Answer the question with a clear statement</p>
+                        </div>
+                    </div>
+                    <div class="completion-check" id="claim-check"></div>
+                </div>
+                
+                <div class="hint-box" id="claim-hint">
+                    <div class="hint-text">
+                        💡 <strong>Hint:</strong> A strong claim directly answers the investigation question. Start with a clear statement about what's happening and why. Avoid "I think" or "maybe."
+                    </div>
+                </div>
+                
+                <div class="input-container">
+                    <div class="input-label">
+                        <span>Your Claim:</span>
+                        <span class="char-count" id="claim-count">0 / 200</span>
+                    </div>
+                    <textarea id="claim-input" placeholder="State your claim here..." maxlength="200"></textarea>
+                    <div class="feedback-message" id="claim-feedback"></div>
+                </div>
+                
+                <button class="btn btn-hint" onclick="toggleHint('claim')">
+                    💡 Need a Hint?
+                </button>
+            </div>
+
+            <!-- Evidence Card -->
+            <div class="framework-card card-evidence">
+                <div class="card-header">
+                    <div class="card-title">
+                        <div class="card-number">2</div>
+                        <div class="card-label">
+                            <h3>EVIDENCE</h3>
+                            <p>Provide specific observations</p>
+                        </div>
+                    </div>
+                    <div class="completion-check" id="evidence-check"></div>
+                </div>
+                
+                <div class="hint-box" id="evidence-hint">
+                    <div class="hint-text">
+                        💡 <strong>Hint:</strong> List at least 3 specific observations. Look at details in the evidence and describe what you see objectively.
+                    </div>
+                </div>
+                
+                <div class="input-container">
+                    <div class="input-label">
+                        <span>Your Evidence (List 3+ observations):</span>
+                        <span class="char-count" id="evidence-count">0 / 400</span>
+                    </div>
+                    <textarea id="evidence-input" placeholder="1. I observe...\n2. The evidence shows...\n3. According to..." rows="5" maxlength="400"></textarea>
+                    <div class="feedback-message" id="evidence-feedback"></div>
+                </div>
+                
+                <button class="btn btn-hint" onclick="toggleHint('evidence')">
+                    💡 Need a Hint?
+                </button>
+            </div>
+
+            <!-- Reasoning Card -->
+            <div class="framework-card card-reasoning">
+                <div class="card-header">
+                    <div class="card-title">
+                        <div class="card-number">3</div>
+                        <div class="card-label">
+                            <h3>REASONING</h3>
+                            <p>Connect evidence to claim using science</p>
+                        </div>
+                    </div>
+                    <div class="completion-check" id="reasoning-check"></div>
+                </div>
+                
+                <div class="hint-box" id="reasoning-hint">
+                    <div class="hint-text">
+                        💡 <strong>Hint:</strong> Use "BECAUSE... THEREFORE..." structure. Explain the science concept and connect it back to your claim.
+                    </div>
+                </div>
+                
+                <div class="input-container">
+                    <div class="input-label">
+                        <span>Your Reasoning:</span>
+                        <span class="char-count" id="reasoning-count">0 / 300</span>
+                    </div>
+                    <textarea id="reasoning-input" placeholder="This evidence supports my claim BECAUSE..." maxlength="300"></textarea>
+                    <div class="feedback-message" id="reasoning-feedback"></div>
+                </div>
+                
+                <button class="btn btn-hint" onclick="toggleHint('reasoning')">
+                    💡 Need a Hint?
+                </button>
+            </div>
+
+            <!-- Rebuttal Card (Bonus) -->
+            <div class="framework-card card-rebuttal">
+                <div class="card-header">
+                    <div class="card-title">
+                        <div class="card-number">⭐</div>
+                        <div class="card-label">
+                            <h3>REBUTTAL</h3>
+                            <p>Address alternatives (Bonus +50 XP)</p>
+                        </div>
+                    </div>
+                    <div class="completion-check" id="rebuttal-check"></div>
+                </div>
+                
+                <div class="hint-box" id="rebuttal-hint">
+                    <div class="hint-text">
+                        💡 <strong>Hint:</strong> Consider other explanations and explain why your answer is better based on evidence.
+                    </div>
+                </div>
+                
+                <div class="input-container">
+                    <div class="input-label">
+                        <span>Your Rebuttal (Optional):</span>
+                        <span class="char-count" id="rebuttal-count">0 / 200</span>
+                    </div>
+                    <textarea id="rebuttal-input" placeholder="While some might argue... the evidence shows..." maxlength="200"></textarea>
+                    <div class="feedback-message" id="rebuttal-feedback"></div>
+                </div>
+                
+                <button class="btn btn-hint" onclick="toggleHint('rebuttal')">
+                    💡 Need a Hint?
+                </button>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="submit-button" id="submit-btn" onclick="submitCase()" style="display: none;">
+            🎯 Submit Your Investigation
+        </button>
+
+        <!-- Results Section -->
+        <div class="results-container" id="results">
+            <div class="results-header">
+                <h2 class="results-title">🎉 Case Closed!</h2>
+                <div class="score-summary">
+                    <div class="score-badge">
+                        <div class="score-value" id="score-value">0</div>
+                        <div class="score-label">Points Earned</div>
+                    </div>
+                    <div class="score-badge">
+                        <div class="score-value" id="xp-earned">0 XP</div>
+                        <div class="score-label">Experience</div>
+                    </div>
+                    <div class="score-badge">
+                        <div class="score-value" id="accuracy">0%</div>
+                        <div class="score-label">Accuracy</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-grid">
+                <div class="comparison-column">
+                    <div class="comparison-header">👤 Your Investigation</div>
+                    
+                    <div class="answer-section">
+                        <div class="answer-label">CLAIM</div>
+                        <div class="answer-text claim" id="your-claim"></div>
+                    </div>
+                    
+                    <div class="answer-section">
+                        <div class="answer-label">EVIDENCE</div>
+                        <div class="answer-text evidence" id="your-evidence"></div>
+                    </div>
+                    
+                    <div class="answer-section">
+                        <div class="answer-label">REASONING</div>
+                        <div class="answer-text reasoning" id="your-reasoning"></div>
+                    </div>
+                    
+                    <div class="answer-section" id="your-rebuttal-section" style="display: none;">
+                        <div class="answer-label">REBUTTAL</div>
+                        <div class="answer-text rebuttal" id="your-rebuttal"></div>
+                    </div>
+                </div>
+
+                <div class="comparison-column">
+                    <div class="comparison-header">🎓 Expert Analysis</div>
+                    
+                    <div class="answer-section">
+                        <div class="answer-label">CLAIM</div>
+                        <div class="answer-text claim" id="expert-claim"></div>
+                    </div>
+                    
+                    <div class="answer-section">
+                        <div class="answer-label">EVIDENCE</div>
+                        <div class="answer-text evidence" id="expert-evidence"></div>
+                    </div>
+                    
+                    <div class="answer-section">
+                        <div class="answer-label">REASONING</div>
+                        <div class="answer-text reasoning" id="expert-reasoning"></div>
+                    </div>
+                    
+                    <div class="answer-section">
+                        <div class="answer-label">REBUTTAL</div>
+                        <div class="answer-text rebuttal" id="expert-rebuttal"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-button btn-retry" onclick="retryCase()">🔄 Try Again</button>
+                <button class="action-button btn-next" onclick="nextCase()">➡️ Next Case</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievement Popup -->
+    <div class="achievement-popup" id="achievement">
+        <div class="achievement-content">
+            <h4 id="achievement-title">Achievement!</h4>
+            <p id="achievement-desc">Great work!</p>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            currentCase: null,
+            xp: 0,
+            level: 1,
+            streak: 0,
+            badges: 0,
+            completedCases: [],
+            hintsUsed: {}
+        };
+
+        // Case Data with Base64 Images
+        const cases = {
+            plant: {
+                title: "The Bending Plant",
+                description: "Investigate why this plant is growing in an unusual direction",
+                icon: "🌱",
+                difficulty: "⭐ Beginner",
+                image: "https://i.imgur.com/L7s7J8p.png",
+                question: "What is happening to the plant, and why?",
+                expert: {
+                    claim: "The plant is bending towards the window because it is growing towards the light source to maximize photosynthesis.",
+                    evidence: "1. The plant's stem is curved and bent specifically towards the window. 2. All leaves are oriented facing the window rather than other directions. 3. The window appears to be the primary light source in the image.",
+                    reasoning: "This evidence supports my claim BECAUSE plants exhibit phototropism - growth towards light - which is essential for photosynthesis. Plants need light to produce energy through photosynthesis, and they have hormones called auxins that cause cells to elongate more on the shaded side, causing the plant to bend towards light. THEREFORE, the plant's bending behavior is a survival mechanism to capture more light for energy production.",
+                    rebuttal: "While some might argue the plant is simply unhealthy or growing randomly, the consistent directional growth towards the specific light source, combined with the healthy appearance of the leaves, clearly indicates purposeful phototropic response rather than random growth or disease."
+                }
+            },
+            ice: {
+                title: "The Melting Mystery", 
+                description: "Analyze why ice cubes melt at different rates",
+                icon: "🧊",
+                difficulty: "⭐⭐ Intermediate",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect fill='%23f0f8ff' width='800' height='600'/%3E%3Ctext x='400' y='80' font-size='28' text-anchor='middle' fill='%23333'%3EIce Melting Experiment%3C/text%3E%3Cg%3E%3Crect fill='%23c0c0c0' x='100' y='200' width='150' height='150' rx='10'/%3E%3Crect fill='%23d4f1ff' x='115' y='215' width='120' height='120' rx='5'/%3E%3Ctext x='175' y='380' font-size='16' text-anchor='middle'%3EMetal Pan%3C/text%3E%3Ctext x='175' y='400' font-size='14' text-anchor='middle' fill='%23666'%3E(Most melted)%3C/text%3E%3C/g%3E%3Cg%3E%3Crect fill='%234169e1' x='325' y='200' width='150' height='150' rx='10'/%3E%3Crect fill='%23e6f3ff' x='340' y='240' width='120' height='90' rx='5'/%3E%3Ctext x='400' y='380' font-size='16' text-anchor='middle'%3EPlastic Cup%3C/text%3E%3Ctext x='400' y='400' font-size='14' text-anchor='middle' fill='%23666'%3E(Partially melted)%3C/text%3E%3C/g%3E%3Cg%3E%3Crect fill='%23fff' stroke='%23999' stroke-width='2' x='550' y='200' width='150' height='150' rx='10'/%3E%3Crect fill='%23f0f8ff' x='565' y='215' width='120' height='120' rx='5'/%3E%3Ctext x='625' y='380' font-size='16' text-anchor='middle'%3EStyrofoam Box%3C/text%3E%3Ctext x='625' y='400' font-size='14' text-anchor='middle' fill='%23666'%3E(Least melted)%3C/text%3E%3C/g%3E%3C/svg%3E",
+                question: "Why do ice cubes melt at different rates in different containers?",
+                expert: {
+                    claim: "Ice cubes melt at different rates because different materials transfer heat at different speeds based on their thermal conductivity.",
+                    evidence: "1. The ice in the metal pan has melted significantly more than the others. 2. The ice in the plastic cup shows moderate melting. 3. The ice in the styrofoam box has melted the least and retained most of its original shape.",
+                    reasoning: "This evidence supports my claim BECAUSE metals have high thermal conductivity, meaning they transfer heat quickly from the environment to the ice. Plastic has moderate thermal conductivity, while styrofoam is an excellent insulator with very low thermal conductivity. Heat transfer rate directly affects how quickly ice absorbs energy and changes from solid to liquid. THEREFORE, the material of the container determines the rate of heat transfer and consequently the melting rate.",
+                    rebuttal: "While someone might suggest the containers started at different temperatures, all containers were at room temperature initially. The consistent pattern across multiple trials and the known properties of these materials confirm that thermal conductivity, not initial conditions, is the determining factor."
+                }
+            },
+            magnet: {
+                title: "The Magnetic Puzzle",
+                description: "Explore which materials are attracted to magnets",
+                icon: "🧲",
+                difficulty: "⭐⭐ Intermediate", 
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect fill='%23f5f5f5' width='800' height='600'/%3E%3Ctext x='400' y='50' font-size='28' text-anchor='middle' fill='%23333'%3EMagnet Attraction Test%3C/text%3E%3Cg%3E%3Crect fill='%23ff4444' x='350' y='100' width='100' height='40' rx='20'/%3E%3Crect fill='%234444ff' x='350' y='140' width='100' height='40' rx='20'/%3E%3Ctext x='400' y='128' font-size='20' text-anchor='middle' fill='white'%3EN%3C/text%3E%3Ctext x='400' y='168' font-size='20' text-anchor='middle' fill='white'%3ES%3C/text%3E%3C/g%3E%3Cg%3E%3Ccircle cx='200' cy='350' r='30' fill='%23888'/%3E%3Cline x1='200' y1='320' x2='350' y2='180' stroke='%23333' stroke-width='3' stroke-dasharray='5'/%3E%3Ctext x='200' y='400' font-size='14' text-anchor='middle'%3EPaper Clip%3C/text%3E%3Ctext x='200' y='420' font-size='12' text-anchor='middle' fill='%23666'%3E(Attracted)%3C/text%3E%3C/g%3E%3Cg%3E%3Ccircle cx='400' cy='350' r='30' fill='%23ffd700'/%3E%3Ctext x='400' y='400' font-size='14' text-anchor='middle'%3EBrass Key%3C/text%3E%3Ctext x='400' y='420' font-size='12' text-anchor='middle' fill='%23666'%3E(Not attracted)%3C/text%3E%3C/g%3E%3Cg%3E%3Ccircle cx='600' cy='350' r='30' fill='%23555'/%3E%3Cline x1='600' y1='320' x2='450' y2='180' stroke='%23333' stroke-width='3' stroke-dasharray='5'/%3E%3Ctext x='600' y='400' font-size='14' text-anchor='middle'%3EIron Nail%3C/text%3E%3Ctext x='600' y='420' font-size='12' text-anchor='middle' fill='%23666'%3E(Strongly attracted)%3C/text%3E%3C/g%3E%3C/svg%3E",
+                question: "Why are some objects attracted to magnets while others are not?",
+                expert: {
+                    claim: "Only materials containing iron, nickel, or cobalt are attracted to magnets because these are ferromagnetic materials.",
+                    evidence: "1. The steel paper clip (containing iron) is attracted to the magnet as shown by the dotted line. 2. The brass key shows no attraction to the magnet. 3. The iron nail is strongly attracted to the magnet as indicated by the connection line.",
+                    reasoning: "This evidence supports my claim BECAUSE ferromagnetic materials like iron, nickel, and cobalt have unpaired electrons that can align with external magnetic fields, creating attraction. Non-ferromagnetic materials like brass (copper and zinc alloy) have paired electrons that don't respond to magnetic fields. The strength of attraction depends on the amount of ferromagnetic material present. THEREFORE, only objects containing ferromagnetic elements will be attracted to magnets.",
+                    rebuttal: "While some might think all metals are magnetic, most metals including aluminum, copper, gold, and silver are not attracted to magnets. Only specific ferromagnetic materials have the required electron configuration for magnetic attraction."
+                }
+            }
+        };
+
+        // Initialize the app
+        function init() {
+            loadGameState();
+            renderCases();
+            updateUI();
+            setupEventListeners();
+        }
+
+        // Load saved game state
+        function loadGameState() {
+            const saved = localStorage.getItem('cerQuestState');
+            if (saved) {
+                try {
+                    gameState = JSON.parse(saved);
+                } catch (e) {
+                    console.error('Failed to load saved state:', e);
+                }
+            }
+        }
+
+        // Save game state
+        function saveGameState() {
+            try {
+                localStorage.setItem('cerQuestState', JSON.stringify(gameState));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+            }
+        }
+
+        // Render case cards
+        function renderCases() {
+            const grid = document.getElementById('case-grid');
+            grid.innerHTML = '';
+            
+            Object.entries(cases).forEach(([id, caseData]) => {
+                const card = document.createElement('div');
+                card.className = 'case-card';
+                card.dataset.case = id;
+                
+                if (gameState.completedCases.includes(id)) {
+                    card.classList.add('completed');
+                }
+                
+                if (gameState.currentCase === id) {
+                    card.classList.add('active');
+                }
+                
+                card.innerHTML = `
+                    <span class="case-icon">${caseData.icon}</span>
+                    <div class="case-title">${caseData.title}</div>
+                    <div class="case-difficulty">${caseData.difficulty}</div>
+                `;
+                
+                card.onclick = () => selectCase(id);
+                grid.appendChild(card);
+            });
+        }
+
+        // Select a case
+        function selectCase(caseId) {
+            if (!cases[caseId]) return;
+            
+            gameState.currentCase = caseId;
+            const caseData = cases[caseId];
+            
+            // Update UI
+            document.querySelectorAll('.case-card').forEach(card => {
+                card.classList.remove('active');
+                if (card.dataset.case === caseId) {
+                    card.classList.add('active');
+                }
+            });
+            
+            // Update mission box
+            document.getElementById('mission-title').textContent = `Case File: ${caseData.title}`;
+            document.getElementById('mission-description').textContent = caseData.description;
+            
+            // Update case content
+            const caseContent = document.getElementById('case-content');
+            caseContent.innerHTML = `<img src="${caseData.image}" alt="${caseData.title}" style="width: 100%; max-width: 600px;">`;
+            caseContent.classList.remove('case-placeholder');
+            
+            // Show investigation question
+            const questionDiv = document.getElementById('investigation-question');
+            questionDiv.style.display = 'block';
+            document.getElementById('question-text').textContent = caseData.question;
+            
+            // Show framework and submit button
+            document.getElementById('framework').style.display = 'grid';
+            document.getElementById('submit-btn').style.display = 'block';
+            
+            // Clear previous inputs
+            clearInputs();
+            
+            // Save state
+            saveGameState();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Input listeners
+            ['claim', 'evidence', 'reasoning', 'rebuttal'].forEach(field => {
+                const input = document.getElementById(`${field}-input`);
+                input.addEventListener('input', () => {
+                    updateCharCount(field);
+                    validateField(field);
+                });
+            });
+        }
+
+        // Update character count
+        function updateCharCount(field) {
+            const input = document.getElementById(`${field}-input`);
+            const count = document.getElementById(`${field}-count`);
+            count.textContent = `${input.value.length} / ${input.maxLength}`;
+        }
+
+        // Validate field
+        function validateField(field) {
+            const input = document.getElementById(`${field}-input`);
+            const feedback = document.getElementById(`${field}-feedback`);
+            const check = document.getElementById(`${field}-check`);
+            const value = input.value.trim();
+            
+            feedback.classList.remove('show', 'success', 'error', 'info');
+            
+            if (value.length < 10) {
+                check.classList.remove('complete');
+                return false;
+            }
+            
+            let message = '';
+            let type = '';
+            
+            switch(field) {
+                case 'claim':
+                    if (value.length > 20) {
+                        message = 'Good claim!';
+                        type = 'success';
+                        check.classList.add('complete');
+                    }
+                    break;
+                    
+                case 'evidence':
+                    const lines = value.split('\n').filter(l => l.trim());
+                    if (lines.length >= 3) {
+                        message = `Great! You have ${lines.length} pieces of evidence.`;
+                        type = 'success';
+                        check.classList.add('complete');
+                    } else {
+                        message = `Add ${3 - lines.length} more piece(s) of evidence.`;
+                        type = 'info';
+                    }
+                    break;
+                    
+                case 'reasoning':
+                    if (value.toLowerCase().includes('because')) {
+                        message = 'Good reasoning structure!';
+                        type = 'success';
+                        check.classList.add('complete');
+                    } else {
+                        message = 'Try using "BECAUSE" to explain.';
+                        type = 'info';
+                    }
+                    break;
+                    
+                case 'rebuttal':
+                    if (value.length > 20) {
+                        message = 'Bonus points!';
+                        type = 'success';
+                        check.classList.add('complete');
+                    }
+                    break;
+            }
+            
+            if (message) {
+                feedback.textContent = message;
+                feedback.classList.add('show', type);
+            }
+            
+            return type === 'success';
+        }
+
+        // Toggle hint
+        function toggleHint(field) {
+            const hint = document.getElementById(`${field}-hint`);
+            hint.classList.toggle('show');
+            
+            if (!gameState.hintsUsed[field] && hint.classList.contains('show')) {
+                gameState.hintsUsed[field] = true;
+            }
+        }
+
+        // Submit case
+        function submitCase() {
+            if (!gameState.currentCase) {
+                showAchievement('No Case Selected', 'Please select a case first!');
+                return;
+            }
+            
+            const claim = document.getElementById('claim-input').value.trim();
+            const evidence = document.getElementById('evidence-input').value.trim();
+            const reasoning = document.getElementById('reasoning-input').value.trim();
+            const rebuttal = document.getElementById('rebuttal-input').value.trim();
+            
+            if (!claim || !evidence || !reasoning) {
+                showAchievement('Incomplete!', 'Please complete Claim, Evidence, and Reasoning sections.');
+                return;
+            }
+            
+            // Calculate score
+            let score = 0;
+            let accuracy = 0;
+            
+            // Basic scoring
+            if (claim.length > 20) score += 25;
+            const evidenceLines = evidence.split('\n').filter(l => l.trim());
+            if (evidenceLines.length >= 3) score += 30;
+            if (reasoning.toLowerCase().includes('because')) score += 35;
+            if (rebuttal.length > 20) score += 50;
+            
+            // Simple accuracy check
+            accuracy = Math.min(100, Math.floor((score / 140) * 100));
+            
+            // XP calculation
+            const xpEarned = Math.floor(score * (1 + accuracy/200));
+            gameState.xp += xpEarned;
+            
+            // Update streak and badges
+            gameState.streak++;
+            if (!gameState.completedCases.includes(gameState.currentCase)) {
+                gameState.completedCases.push(gameState.currentCase);
+                gameState.badges++;
+            }
+            
+            // Save and update
+            saveGameState();
+            updateUI();
+            showResults(claim, evidence, reasoning, rebuttal, score, xpEarned, accuracy);
+        }
+
+        // Show results
+        function showResults(claim, evidence, reasoning, rebuttal, score, xpEarned, accuracy) {
+            const caseData = cases[gameState.currentCase];
+            
+            // Update scores
+            document.getElementById('score-value').textContent = score;
+            document.getElementById('xp-earned').textContent = `+${xpEarned} XP`;
+            document.getElementById('accuracy').textContent = `${accuracy}%`;
+            
+            // Your answers
+            document.getElementById('your-claim').textContent = claim;
+            document.getElementById('your-evidence').textContent = evidence;
+            document.getElementById('your-reasoning').textContent = reasoning;
+            
+            if (rebuttal) {
+                document.getElementById('your-rebuttal').textContent = rebuttal;
+                document.getElementById('your-rebuttal-section').style.display = 'block';
+            } else {
+                document.getElementById('your-rebuttal-section').style.display = 'none';
+            }
+            
+            // Expert answers
+            document.getElementById('expert-claim').textContent = caseData.expert.claim;
+            document.getElementById('expert-evidence').textContent = caseData.expert.evidence;
+            document.getElementById('expert-reasoning').textContent = caseData.expert.reasoning;
+            document.getElementById('expert-rebuttal').textContent = caseData.expert.rebuttal;
+            
+            // Show results
+            document.getElementById('results').classList.add('show');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+            
+            // Achievement for high score
+            if (accuracy >= 90) {
+                setTimeout(() => showAchievement('Excellent Work!', 'You solved the case brilliantly!'), 500);
+            }
+        }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById('xp-display').textContent = `${gameState.xp} XP`;
+            document.getElementById('streak-display').textContent = `${gameState.streak} Streak`;
+            document.getElementById('badge-display').textContent = `${gameState.badges}/3`;
+            
+            // Calculate level
+            const level = Math.floor(gameState.xp / 300) + 1;
+            if (level !== gameState.level) {
+                gameState.level = level;
+                showAchievement('Level Up!', `You reached Detective Level ${level}!`);
+            }
+            document.getElementById('level').textContent = level;
+            
+            // Update progress bar
+            const progress = gameState.xp % 300;
+            const percent = (progress / 300) * 100;
+            document.getElementById('progress-fill').style.width = percent + '%';
+            document.getElementById('progress-text').textContent = `${progress} / 300 XP to Next Level`;
+            
+            // Update completed cases
+            renderCases();
+        }
+
+        // Clear inputs
+        function clearInputs() {
+            ['claim', 'evidence', 'reasoning', 'rebuttal'].forEach(field => {
+                document.getElementById(`${field}-input`).value = '';
+                document.getElementById(`${field}-count`).textContent = `0 / ${document.getElementById(`${field}-input`).maxLength}`;
+                document.getElementById(`${field}-check`).classList.remove('complete');
+                document.getElementById(`${field}-feedback`).classList.remove('show');
+                document.getElementById(`${field}-hint`).classList.remove('show');
+            });
+            gameState.hintsUsed = {};
+        }
+
+        // Retry case
+        function retryCase() {
+            clearInputs();
+            document.getElementById('results').classList.remove('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Next case
+        function nextCase() {
+            const caseIds = Object.keys(cases);
+            const currentIndex = caseIds.indexOf(gameState.currentCase);
+            const nextIndex = (currentIndex + 1) % caseIds.length;
+            
+            selectCase(caseIds[nextIndex]);
+            document.getElementById('results').classList.remove('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Show achievement
+        function showAchievement(title, desc) {
+            const popup = document.getElementById('achievement');
+            document.getElementById('achievement-title').textContent = title;
+            document.getElementById('achievement-desc').textContent = desc;
+            
+            popup.classList.add('show');
+            setTimeout(() => popup.classList.remove('show'), 3000);
+        }
+
+        // Show tutorial
+        function showTutorial() {
+            const message = `
+🎓 How to Play CER Quest
+
+1️⃣ SELECT a case to investigate
+2️⃣ EXAMINE the evidence carefully
+3️⃣ CLAIM - Answer the investigation question
+4️⃣ EVIDENCE - List 3+ specific observations
+5️⃣ REASONING - Explain the science behind your claim
+⭐ REBUTTAL - Address alternatives for bonus points!
+
+Complete cases to earn XP and level up!
+            `;
+            alert(message);
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
